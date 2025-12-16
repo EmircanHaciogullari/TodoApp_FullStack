@@ -1,0 +1,17 @@
+# Docker gizli dosyalari
+.env
+
+# C# gereksiz derleme dosyalari (Bunlar cok yer kaplar ve gereksizdir)
+**/bin/
+**/obj/
+
+# VS Code ayarlari
+.vscode/
+
+# Kullaniciya ozel ayarlar
+*.user
+*.suo
+
+# OS dosyalari
+.DS_Store
+Thumbs.db

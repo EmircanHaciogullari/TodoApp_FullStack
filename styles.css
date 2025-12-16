@@ -1,0 +1,132 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #9137db;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 500px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+}
+
+#new-todo-container {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+#new-todo-input {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px 0 0 5px;
+    font-size: 16px;
+}
+
+#add-todo-btn {
+    padding: 10px 15px;
+    border: none;
+    background-color: #5cb85c;
+    color: white;
+    border-radius: 0 5px 5px 0;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#add-todo-btn:hover {
+    background-color: #4cae4c;
+}
+
+#todo-list {
+    list-style: none;
+    padding: 0;
+    border: 1px solid #ddd; /* Dış çerçeve */
+    border-radius: 5px;
+    overflow: hidden; /* Yuvarlak köşeler için */
+}
+
+#todo-list li {
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.3s;
+}
+
+/* --- ZEBRA DESENİ STİLLERİ --- */
+
+/* Tek numaralı görevler (Açık Beyaz) */
+#todo-list li:nth-child(odd) {
+    background: #ffffff; 
+}
+
+/* Çift numaralı görevler (Hafif Gri) */
+#todo-list li:nth-child(even) {
+    background: #f0f0f0; 
+}
+
+.todo-content {
+    display: flex; /* Tik ve metni yan yana getirir */
+    align-items: center;
+    flex-grow: 1;
+    cursor: pointer;
+}
+
+.todo-text {
+    margin-left: 10px;
+    transition: color 0.3s;
+}
+
+/* Tik işareti (checkbox) */
+.todo-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #5cb85c;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 18px;
+}
+
+/* --- YAPILDIĞINDA TİK GÖRÜNÜMÜ --- */
+.completed .todo-check {
+    background-color: #5cb85c;
+    border-color: #5cb85c;
+}
+
+.completed .todo-check::before {
+    content: '✓'; /* Tik sembolü */
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Tamamlanmış görev metni */
+.completed .todo-text {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 10px;
+    font-size: 18px;
+}
