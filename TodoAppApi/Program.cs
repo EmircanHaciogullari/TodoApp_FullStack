@@ -27,14 +27,14 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // PostgreSQL ve EF Core servisini ekleme
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
-builder.Services.AddOpenApi();
+//builder.Services.AddOpenApi();
 
 var app = builder.Build();
 app.UseCors(MyAllowSpecificOrigins);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+ //   app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
