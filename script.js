@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const API_URL = 'http://localhost:5105/api/todoitems'; 
     const todoList = document.getElementById('todo-list');
     const newTodoInput = document.getElementById('new-todo-input');
+    const dueDateInput = document.getElementById('due-date-input');
     const addTodoBtn = document.getElementById('add-todo-btn');
 
     // --- 1. GÖREVLERİ ÇEKME VE LİSTELEME (READ/GET) ---
@@ -32,49 +33,89 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tek bir görev LI elementini oluşturan ana fonksiyon
     function createTodoElement(todo) {
-        const li = document.createElement('li');
-        li.dataset.id = todo.id;
-        li.classList.toggle('completed', todo.isCompleted);
+    const li = document.createElement('li');
+    li.dataset.id = todo.id;
+    li.classList.toggle('completed', todo.isCompleted);
 
-        // İçerik kapsayıcısı (Tik ve Metin)
-        const todoContent = document.createElement('div');
-        todoContent.classList.add('todo-content');
-        todoContent.addEventListener('click', () => updateTodoStatus(todo)); // Tıklama ile durumu güncelle
+    const todoContent = document.createElement('div');
+    todoContent.classList.add('todo-content');
+    todoContent.addEventListener('click', () => updateTodoStatus(todo));
 
-        // Tik kutusu elementi
-        const checkDiv = document.createElement('div');
-        checkDiv.classList.add('todo-check');
-        
-        // Görev metni
-        const textSpan = document.createElement('span');
-        textSpan.classList.add('todo-text');
-        textSpan.textContent = todo.title;
+    const checkDiv = document.createElement('div');
+    checkDiv.classList.add('todo-check');
+    
+    const textSpan = document.createElement('span');
+    textSpan.classList.add('todo-text');
+    textSpan.textContent = todo.title;
 
-        // Sil butonu
-        const deleteBtn = document.createElement('button');
-        deleteBtn.classList.add('delete-btn');
-        deleteBtn.textContent = '✖';
-        deleteBtn.addEventListener('click', (e) => {
-            e.stopPropagation(); // li'nin tıklanmasını engelle
-            deleteTodoItem(todo.id); 
-        });
+    // --- TARİH ALANI (BAŞLIKLI YENİ YAPI) ---
+    const dateContainer = document.createElement('div');
+    dateContainer.classList.add('todo-date-info');
 
-        todoContent.appendChild(checkDiv);
-        todoContent.appendChild(textSpan);
-        
-        li.appendChild(todoContent);
-        li.appendChild(deleteBtn);
-        return li;
+    // Başlangıç Tarihi Grubu
+    const createdGroup = document.createElement('div');
+    createdGroup.classList.add('date-group');
+    
+    const cDate = new Date(todo.createdDate);
+    const createdDateText = isNaN(cDate) ? new Date().toLocaleDateString('tr-TR') : cDate.toLocaleDateString('tr-TR');
+
+    createdGroup.innerHTML = `
+        <span class="date-label">Başlangıç Tarihi</span>
+        <span class="created-date">${createdDateText}</span>
+    `;
+    dateContainer.appendChild(createdGroup);
+
+    // Bitiş Tarihi Grubu (Sabit)
+    const dueGroup = document.createElement('div');
+    dueGroup.classList.add('date-group');
+    
+    let dueDateContent;
+    if (todo.dueDate) {
+        const dDate = new Date(todo.dueDate);
+        if (!isNaN(dDate)) {
+            // Tarih varsa mavi kutucuk içinde göster
+            dueDateContent = `<span class="due-date">${dDate.toLocaleDateString('tr-TR')}</span>`;
+        } else {
+            dueDateContent = `<span class="no-date">Belirtilmedi</span>`;
+        }
+    } else {
+        dueDateContent = `<span class="no-date">Belirtilmedi</span>`;
     }
+
+    dueGroup.innerHTML = `
+        <span class="date-label">Bitiş Tarihi</span>
+        ${dueDateContent}
+    `;
+    dateContainer.appendChild(dueGroup);
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.classList.add('delete-btn');
+    deleteBtn.textContent = '✖';
+    deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteTodoItem(todo.id); 
+    });
+
+    todoContent.appendChild(checkDiv);
+    todoContent.appendChild(textSpan);
+    todoContent.appendChild(dateContainer);
+    
+    li.appendChild(todoContent);
+    li.appendChild(deleteBtn);
+    return li;
+}
 
     // --- 2. YENİ GÖREV EKLEME (CREATE/POST) ---
     addTodoBtn.addEventListener('click', async () => {
         const title = newTodoInput.value.trim();
+        const dueDate = dueDateInput.value;
         if (title === '') return;
 
         const newTodo = {
             title: title,
-            isCompleted: false
+            isCompleted: false,
+            createdDate: new Date().toISOString(),
+            dueDate: dueDate ? new Date(dueDate).toISOString() : null
         };
 
         try {
@@ -88,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (response.ok) {
                 newTodoInput.value = ''; 
+                dueDateInput.value = '';
                 fetchAndRenderTodos();    
             } else {
                 console.error('Görev eklenirken API hatası: ', response.status);
@@ -100,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 3. GÖREV DURUMUNU GÜNCELLEME (UPDATE/PUT) ---
     async function updateTodoStatus(todo) {
         const todoToUpdate = {
+            ...todo,
             id: todo.id,
             title: todo.title,
             isCompleted: !todo.isCompleted // Durumu tersine çevir
